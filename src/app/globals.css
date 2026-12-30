@@ -1,26 +1,109 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-surface: #fbf9f5;
+  --bg-surface-low: #f5f3ef;
+  --bg-surface-container: #efeeea;
+  --bg-surface-high: #eae8e4;
+  --bg-surface-lowest: #ffffff;
+  --ink-primary: #1a1c1e;
+  --ink-on-surface: #1b1c1a;
+  --ink-variant: #44474a;
+  --ink-muted: #75777a;
+  --accent-copper: #a43c25;
+  --accent-copper-container: #ffdad3;
+  --accent-copper-ink: #711704;
+  --border-hairline: #c5c6ca;
+  --status-success: #1b6e43;
+  --status-warning: #9a5b13;
+  --status-error: #ba1a1a;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-surface);
+  --color-foreground: var(--ink-on-surface);
+  --color-surface: var(--bg-surface);
+  --color-surface-low: var(--bg-surface-low);
+  --color-surface-container: var(--bg-surface-container);
+  --color-surface-high: var(--bg-surface-high);
+  --color-surface-lowest: var(--bg-surface-lowest);
+  --color-ink: var(--ink-primary);
+  --color-ink-variant: var(--ink-variant);
+  --color-ink-muted: var(--ink-muted);
+  --color-copper: var(--accent-copper);
+  --color-copper-container: var(--accent-copper-container);
+  --color-copper-ink: var(--accent-copper-ink);
+  --color-hairline: var(--border-hairline);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-error: var(--status-error);
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-surface);
+  color: var(--ink-on-surface);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-surface);
+  color: var(--ink-on-surface);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural grid lines used inside Precision Lab hero/section accents */
+.lab-hairline-grid {
+  background-image:
+    linear-gradient(to right, rgba(197, 198, 202, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(197, 198, 202, 0.22) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+section[id] {
+  scroll-margin-top: 84px;
+}
+
+/* Instantly suppress preloader before first paint when already seen in this session */
+html.preloader-skip [data-preloader] {
+  display: none !important;
+}
+
+/* Pure-CSS safety net so an unhydrated or throttled mobile browser can never get stuck on the preloader */
+@keyframes preloader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+.preloader-failsafe {
+  animation: preloader-failsafe 0.35s ease 3.6s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .preloader-failsafe {
+    animation: preloader-failsafe 0.01s linear 0.01s forwards;
+  }
 }
