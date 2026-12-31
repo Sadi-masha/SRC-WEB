@@ -122,6 +122,7 @@ export async function PUT(request: Request) {
         registration_links: Array.isArray(body.registrationLinks)
           ? body.registrationLinks
           : undefined,
+        documents: Array.isArray(body.documents) ? body.documents : undefined,
         contact_phone: String(body.contactPhone ?? "").trim(),
         contact_whatsapp: String(body.contactWhatsapp ?? "").trim(),
         updated_at: new Date().toISOString(),

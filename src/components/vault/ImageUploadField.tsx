@@ -2,20 +2,26 @@
 
 import { useState, type ChangeEvent } from "react";
 import { Upload } from "lucide-react";
+import { createPublicSupabaseClient } from "@/lib/supabase/client";
 
 interface ImageUploadFieldProps {
   label: string;
   value: string;
   onChange: (url: string) => void;
-  folder: "members" | "projects" | "achievements" | "events" | "site";
+  folder: "members" | "projects" | "achievements" | "events" | "site" | "promo";
+  mediaType?: "image" | "video";
   placeholder?: string;
 }
+
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024; // 20 MB
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB
 
 export function ImageUploadField({
   label,
   value,
   onChange,
   folder,
+  mediaType = "image",
   placeholder = "https://... or /images/...",
 }: ImageUploadFieldProps) {
   const [uploading, setUploading] = useState(false);
@@ -25,21 +31,53 @@ export function ImageUploadField({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const maxBytes = mediaType === "video" ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+    if (file.size > maxBytes) {
+      setErr(
+        mediaType === "video"
+          ? "Video must be 50 MB or smaller."
+          : "Image must be 20 MB or smaller."
+      );
+      e.target.value = "";
+      return;
+    }
+
     setUploading(true);
     setErr(null);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("folder", folder);
-
-      const res = await fetch("/api/src-vault/upload", {
+      const res = await fetch("/api/src-vault/upload-url", {
         method: "POST",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fileName: file.name,
+          contentType: file.type,
+          folder,
+          kind: mediaType,
+          size: file.size,
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
         throw new Error(data.message || "Upload failed");
       }
+
+      const sb = createPublicSupabaseClient();
+      if (!sb) {
+        throw new Error("Supabase is not configured.");
+      }
+
+      const fallbackType = mediaType === "video" ? "video/mp4" : "application/octet-stream";
+      const { error } = await sb.storage
+        .from("src-media")
+        .uploadToSignedUrl(data.path, data.token, file, {
+          contentType: file.type || fallbackType,
+          upsert: false,
+        });
+
+      if (error) {
+        throw new Error(error.message || "Upload failed");
+      }
+
       onChange(data.url);
     } catch (error) {
       setErr(error instanceof Error ? error.message : "Upload failed");
@@ -65,7 +103,7 @@ export function ImageUploadField({
           <span>{uploading ? "..." : "Upload"}</span>
           <input
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
+            accept={mediaType === "video" ? "video/*" : "image/*"}
             onChange={handleFileChange}
             disabled={uploading}
             className="sr-only"

@@ -61,6 +61,12 @@ export const olympiadsData: Olympiad[] = [
     ],
     documents: [
       {
+        title: "Official Promotional Video",
+        subtitle: "STEM Olympiad 2027 promo",
+        url: "/promo/stem-olympiad-2027-promo.mp4",
+        kind: "promo_video",
+      },
+      {
         title: "STEM Quiz Official Syllabus (PDF)",
         subtitle: "Primary (1–5), Junior (6–8) & Senior (9–12) topics",
         url: "/docs/stem-olympiad-2027-quiz-syllabus.pdf",

@@ -6,6 +6,28 @@ import { CheckCircle2, ExternalLink, Plus, Save, Trash2 } from "lucide-react";
 import { ImageUploadField } from "@/components/vault/ImageUploadField";
 import type { Olympiad } from "@/types/club";
 
+function getPromoVideoUrl(documents: Olympiad["documents"]): string {
+  return documents.find((doc) => doc.kind === "promo_video")?.url ?? "";
+}
+
+function withPromoVideo(
+  documents: Olympiad["documents"],
+  url: string
+): Olympiad["documents"] {
+  const rest = documents.filter((doc) => doc.kind !== "promo_video");
+  const trimmed = url.trim();
+  if (!trimmed) return rest;
+  return [
+    ...rest,
+    {
+      title: "Promotional Video",
+      subtitle: "Olympiad promotional video",
+      url: trimmed,
+      kind: "promo_video" as const,
+    },
+  ];
+}
+
 function createBlankOlympiad(): Olympiad {
   return {
     id: "",
@@ -148,6 +170,8 @@ export default function VaultOlympiadsPage() {
     await reloadList();
     setStatusMsg({ type: "ok", text: "Olympiad deleted from Supabase." });
   }
+
+  const promoVideo = selected ? getPromoVideoUrl(selected.documents) : "";
 
   return (
     <div>
@@ -360,6 +384,20 @@ export default function VaultOlympiadsPage() {
             folder="events"
             value={selected.posterImage}
             onChange={(url) => setSelected({ ...selected, posterImage: url })}
+          />
+
+          <ImageUploadField
+            label="Promotional Video"
+            folder="promo"
+            mediaType="video"
+            value={promoVideo}
+            onChange={(url) =>
+              setSelected({
+                ...selected,
+                documents: withPromoVideo(selected.documents, url),
+              })
+            }
+            placeholder="https://... or /promo/..."
           />
 
           <div>

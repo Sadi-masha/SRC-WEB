@@ -35,6 +35,9 @@ export default async function OlympiadDetailPage({
   const olympiad = await liveClubData.getOlympiadBySlug(slug);
   if (!olympiad) notFound();
 
+  const promoVideo = olympiad.documents.find((doc) => doc.kind === "promo_video")?.url;
+  const documents = olympiad.documents.filter((doc) => doc.kind !== "promo_video");
+
   return (
     <div className="py-10 sm:py-14">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-8">
@@ -97,6 +100,26 @@ export default async function OlympiadDetailPage({
           </div>
         </div>
 
+        {/* Promotional video */}
+        {promoVideo && (
+          <section className="mt-10">
+            <h2 className="font-display text-[24px] font-semibold text-ink">
+              Promotional Video
+            </h2>
+            <div className="mt-4 overflow-hidden rounded-[6px] border border-hairline bg-surface-lowest">
+              <video
+                className="aspect-video w-full bg-black"
+                controls
+                playsInline
+                preload="metadata"
+                poster={olympiad.posterImage}
+              >
+                <source src={promoVideo} />
+              </video>
+            </div>
+          </section>
+        )}
+
         {/* Main 2-column content */}
         <div className="mt-10 grid gap-10 lg:grid-cols-12">
           {/* Left column: Tracks, Rules/Syllabus, Prizes, Docs */}
@@ -136,7 +159,7 @@ export default async function OlympiadDetailPage({
               Official Handbooks &amp; Syllabi
             </h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {olympiad.documents.map((doc) => (
+              {documents.map((doc) => (
                 <a
                   key={doc.url}
                   href={doc.url}

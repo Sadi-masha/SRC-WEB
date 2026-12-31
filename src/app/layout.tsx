@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Geist, Geist_Mono, Outfit } from "next/font/google";
 import { PublicChrome } from "@/components/PublicChrome";
 import { liveClubData } from "@/lib/supabase/queries";
@@ -43,15 +44,15 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`${outfit.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        <script
+      <body className="flex min-h-full flex-col bg-surface text-foreground">
+        <Script
+          id="src-preloader-skip"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html:
               "try{if(sessionStorage.getItem('src_preloader_seen')==='1'){document.documentElement.classList.add('preloader-skip');}}catch(e){}",
           }}
         />
-      </head>
-      <body className="flex min-h-full flex-col bg-surface text-foreground">
         <PublicChrome settings={settings}>{children}</PublicChrome>
       </body>
     </html>

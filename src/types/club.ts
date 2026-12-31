@@ -145,6 +145,13 @@ export interface OlympiadRegistrationLink {
   variant: "primary" | "secondary";
 }
 
+export interface OlympiadDocument {
+  title: string;
+  subtitle: string;
+  url: string;
+  kind?: "promo_video";
+}
+
 export interface Olympiad {
   id: string;
   slug: string;
@@ -162,7 +169,7 @@ export interface Olympiad {
   summary: string;
   tracks: OlympiadTrack[];
   registrationLinks: OlympiadRegistrationLink[];
-  documents: Array<{ title: string; subtitle: string; url: string }>;
+  documents: OlympiadDocument[];
   rules: string[];
   prizes: string[];
   syllabusGroups: OlympiadSyllabusGroup[];
