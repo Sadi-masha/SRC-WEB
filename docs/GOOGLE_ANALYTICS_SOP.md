@@ -9,12 +9,12 @@
 ## 1. How the integration works
 
 - **Environment variable:** `NEXT_PUBLIC_GA_MEASUREMENT_ID` (format `G-XXXXXXXXXX`).
-- **Every visit:** Every full load of a public page shows the cookie consent popup asking “Do you accept our cookies and privacy policy?” with **Accept** and **Reject** buttons. It appears every time the website is opened, even if a choice was saved previously.
-- **No ID / invalid ID:** No Google Analytics script is loaded and no requests are sent to Google. The consent popup still appears, but Accept/Reject only saves the visitor's preference.
+- **One-time prompt:** Public visitors see the cookie consent popup asking “Do you accept our cookies and privacy policy?” with **Accept** and **Reject** buttons until they make a choice. The choice is stored in localStorage (`src_analytics_consent`), so the popup does not ask again on later visits.
+- **No ID / invalid ID:** No Google Analytics script is loaded and no requests are sent to Google. The consent popup can still be answered and saved, but Accept/Reject has no analytics effect.
 - **Before consent:** `gtag.js` and Google Analytics cookies are never loaded.
 - **After “Accept”:** Consent is saved in localStorage (`src_analytics_consent`), GA4 loads (when a valid ID is configured), and page views are sent. Next.js App Router route changes are page views handled by GA4 Enhanced Measurement.
 - **After “Reject”:** Consent is saved as denied, GA4 is disabled for the property (`ga-disable-<ID>`), and accessible `_ga*` cookies are cleared. Fresh page loads with denied consent never load `gtag.js`. If someone rejects after accepting in the same tab, the already-loaded `gtag.js` stays in memory but is disabled; a reload clears it.
-- **Saved choices:** The last choice is stored in localStorage and drives GA loading/blocking on later visits, while the popup still asks again on each fresh page load. Footer **Cookie Settings** (and the button on `/cookies`) reopens the popup at any time. Rejecting after accepting disables measurement and clears cookies.
+- **Changing your mind:** Footer **Cookie Settings** (and the button on `/cookies`) reopens the popup at any time. Rejecting after accepting disables measurement and clears cookies.
 - **Admin panel excluded:** The analytics/consent component is only mounted in the public site chrome, not on `/src-vault` pages.
 - **Legal pages:** `/privacy` (Privacy Policy) and `/cookies` (Cookie Policy), linked in the footer.
 
@@ -86,7 +86,8 @@ Use a private/incognito window or clear site data for the domain before each tes
 2. **Reject path**
    - Click **Reject**.
    - Banner closes. Network still shows no Google requests and no `_ga` cookies.
-   - Reload the page: the popup appears again, and no Google requests occur.
+   - Reload the page: the popup stays closed and no Google requests occur.
+   - Open footer **Cookie Settings** to confirm the popup can be reopened.
 3. **Accept path**
    - Clear site data, reload, and click **Accept**.
    - Network should show `gtag/js?id=G-...` and collection requests to `google-analytics.com`.
@@ -121,12 +122,12 @@ Use a private/incognito window or clear site data for the domain before each tes
 
 | Symptom | Checks |
 | --- | --- |
-| Popup does not appear on the live site | Confirm the latest deployment is live and the page is a public route (not `/src-vault`). The popup is not tied to the GA ID. |
+| Popup does not appear on the live site | If the browser already has a saved choice, this is expected; use **Cookie Settings** or clear site data to see it. Otherwise confirm the latest deployment is live and the page is a public route (not `/src-vault`). The popup is not tied to the GA ID. |
 | Popup appears, but GA4 Realtime shows nothing | Is `NEXT_PUBLIC_GA_MEASUREMENT_ID` set in Vercel with a valid `G-...` value? Did you redeploy after changing it? Check whether the visitor chose Reject; check for ad blockers/script blockers; verify the Measurement ID matches the correct GA4 property; confirm the Network tab shows `gtag/js` and collection requests after accepting. |
 | Initial page counted twice | Confirm **Page changes based on browser history events** is enabled and that no other manual `page_view` event or second GA snippet was added. |
 | SPA navigation not counted | In GA4, confirm Enhanced Measurement → Page views → browser-history setting is ON. Also check the Network tab after navigation while consent is granted. |
-| Popup keeps appearing | Expected: the popup is designed to appear every time the website is opened. The saved choice still controls whether GA loads. |
-| Analytics should be turned off completely | Remove `NEXT_PUBLIC_GA_MEASUREMENT_ID` from Vercel and redeploy. No GA script will load; the consent popup remains because it is a site-wide cookie/privacy prompt. |
+| Popup keeps appearing | The browser is clearing/blocking localStorage, or the visitor is in private browsing. The choice still works for the current page until storage is available. |
+| Analytics should be turned off completely | Remove `NEXT_PUBLIC_GA_MEASUREMENT_ID` from Vercel and redeploy. No GA script will load; the consent popup remains for unanswered first visits and Cookie Settings still reopens it. |
 | Admin pages show in GA | Admin pages are excluded when loaded normally because the analytics component is not mounted on `/src-vault`. If you navigate from a tracked public page into admin in the same tab without a full reload, a page view could occur; admin staff should open `/src-vault` in a fresh load or separate tab. |
 
 ---
@@ -135,6 +136,6 @@ Use a private/incognito window or clear site data for the domain before each tes
 
 - Never commit `.env.local`, API keys, or the GitHub token. The Measurement ID is not a secret, but keep it in environment configuration for consistency.
 - No GA script, GA cookie, or GA request may run before the visitor has accepted analytics (saved **Accept** choice).
-- Keep the **Accept** and **Reject** choices visible together on the popup, and keep the popup showing on every fresh visit.
+- Keep the **Accept** and **Reject** choices visible together on the popup. Show the popup only until the visitor chooses, then remember that choice in localStorage unless they reopen **Cookie Settings**.
 - If the club later adds Google Ads conversion tracking or any other Google product, update the privacy/cookie pages and SOP first, and review consent requirements.
 - Update this SOP and the legal page dates whenever the GA4 setup, consent behavior, or service providers change.

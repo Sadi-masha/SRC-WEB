@@ -120,11 +120,12 @@ export function AnalyticsConsent() {
     readConsentSnapshot,
     () => "unknown" as ConsentSnapshot
   );
-  const [isOpen, setIsOpen] = useState(true);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const scriptLoadedRef = useRef(false);
 
   const consent: ConsentChoice | null =
     consentState === "granted" || consentState === "denied" ? consentState : null;
+  const isOpen = isSettingsOpen || consentState === "undecided";
 
   useEffect(() => {
     if (!measurementId) return;
@@ -148,7 +149,7 @@ export function AnalyticsConsent() {
   }, [consent, measurementId]);
 
   useEffect(() => {
-    const handleOpen = () => setIsOpen(true);
+    const handleOpen = () => setIsSettingsOpen(true);
     window.addEventListener(OPEN_SETTINGS_EVENT, handleOpen);
     return () => window.removeEventListener(OPEN_SETTINGS_EVENT, handleOpen);
   }, []);
@@ -157,7 +158,7 @@ export function AnalyticsConsent() {
     if (!isOpen || consent === null) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === "Escape") setIsSettingsOpen(false);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -165,7 +166,7 @@ export function AnalyticsConsent() {
 
   function handleChoice(choice: ConsentChoice) {
     saveConsent(choice);
-    setIsOpen(false);
+    setIsSettingsOpen(false);
   }
 
   if (!isOpen) return null;
@@ -194,7 +195,7 @@ export function AnalyticsConsent() {
         {canDismiss && (
           <button
             type="button"
-            onClick={() => setIsOpen(false)}
+            onClick={() => setIsSettingsOpen(false)}
             aria-label="Close cookie settings"
             className="-mt-1 -mr-1 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[4px] text-ink-muted transition-colors hover:bg-surface-low hover:text-ink"
           >
