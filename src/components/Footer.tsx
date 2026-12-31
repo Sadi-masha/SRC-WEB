@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/AnalyticsConsent";
 import type { SiteSettings } from "@/types/club";
 
 export function Footer({ settings }: { settings: SiteSettings }) {
@@ -130,10 +131,19 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-hairline pt-6 text-[12px] text-ink-muted sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-col items-start gap-4 border-t border-hairline pt-6 text-[12px] text-ink-muted lg:flex-row lg:items-center lg:justify-between">
           <span>
             © {settings.foundingYear} {settings.clubName}. All rights reserved.
           </span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link href="/privacy" className="hover:text-ink">
+              Privacy Policy
+            </Link>
+            <Link href="/cookies" className="hover:text-ink">
+              Cookie Policy
+            </Link>
+            <CookieSettingsButton />
+          </div>
           <span className="font-mono-tabular text-[11px]">
             {settings.address} · {settings.country}
           </span>

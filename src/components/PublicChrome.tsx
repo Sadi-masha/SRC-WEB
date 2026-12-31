@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { AnalyticsConsent } from "@/components/AnalyticsConsent";
 import { Footer } from "@/components/Footer";
 import { MagneticButtons } from "@/components/MagneticButtons";
 import { Navbar } from "@/components/Navbar";
@@ -40,6 +41,7 @@ export function PublicChrome({
         <PageTransition>{children}</PageTransition>
       </main>
       <Footer settings={settings} />
+      <AnalyticsConsent />
     </>
   );
 }
