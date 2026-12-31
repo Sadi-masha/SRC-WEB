@@ -120,13 +120,11 @@ export function AnalyticsConsent() {
     readConsentSnapshot,
     () => "unknown" as ConsentSnapshot
   );
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
   const scriptLoadedRef = useRef(false);
 
   const consent: ConsentChoice | null =
     consentState === "granted" || consentState === "denied" ? consentState : null;
-  const isOpen =
-    measurementId !== null && (isSettingsOpen || consentState === "undecided");
 
   useEffect(() => {
     if (!measurementId) return;
@@ -150,18 +148,16 @@ export function AnalyticsConsent() {
   }, [consent, measurementId]);
 
   useEffect(() => {
-    if (!measurementId) return;
-
-    const handleOpen = () => setIsSettingsOpen(true);
+    const handleOpen = () => setIsOpen(true);
     window.addEventListener(OPEN_SETTINGS_EVENT, handleOpen);
     return () => window.removeEventListener(OPEN_SETTINGS_EVENT, handleOpen);
-  }, [measurementId]);
+  }, []);
 
   useEffect(() => {
     if (!isOpen || consent === null) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsSettingsOpen(false);
+      if (event.key === "Escape") setIsOpen(false);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -169,10 +165,10 @@ export function AnalyticsConsent() {
 
   function handleChoice(choice: ConsentChoice) {
     saveConsent(choice);
-    setIsSettingsOpen(false);
+    setIsOpen(false);
   }
 
-  if (!measurementId || !isOpen) return null;
+  if (!isOpen) return null;
 
   const canDismiss = consent !== null;
 
@@ -190,15 +186,15 @@ export function AnalyticsConsent() {
           </span>
           <h2
             id="cookie-consent-title"
-            className="mt-1 font-display text-[19px] font-semibold tracking-tight text-ink"
+            className="mt-1 font-display text-[18px] leading-snug font-semibold tracking-tight text-ink"
           >
-            Analytics cookies
+            Do you accept our cookies and privacy policy?
           </h2>
         </div>
         {canDismiss && (
           <button
             type="button"
-            onClick={() => setIsSettingsOpen(false)}
+            onClick={() => setIsOpen(false)}
             aria-label="Close cookie settings"
             className="-mt-1 -mr-1 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[4px] text-ink-muted transition-colors hover:bg-surface-low hover:text-ink"
           >
@@ -209,8 +205,8 @@ export function AnalyticsConsent() {
 
       <p className="mt-2.5 text-[13px] leading-relaxed text-ink-variant">
         Essential storage keeps this site working. With your permission, Google
-        Analytics helps us understand which pages are visited. Nothing optional
-        loads until you choose.
+        Analytics helps us understand which pages are visited. You can change your
+        choice anytime in Cookie Settings.
       </p>
 
       {consent && (
@@ -226,14 +222,14 @@ export function AnalyticsConsent() {
           onClick={() => handleChoice("granted")}
           className="inline-flex cursor-pointer items-center justify-center rounded-[4px] bg-ink px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#2f3133]"
         >
-          Accept analytics
+          Accept
         </button>
         <button
           type="button"
           onClick={() => handleChoice("denied")}
           className="inline-flex cursor-pointer items-center justify-center rounded-[4px] border border-hairline bg-surface-low px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:border-ink"
         >
-          Reject analytics
+          Reject
         </button>
       </div>
 
@@ -262,9 +258,6 @@ export function CookieSettingsButton({
   label?: string;
   className?: string;
 }) {
-  const measurementId = getMeasurementId();
-  if (!measurementId) return null;
-
   return (
     <button
       type="button"

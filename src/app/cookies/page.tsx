@@ -48,9 +48,9 @@ export default async function CookiePolicyPage() {
 
       <LegalSection title="Optional analytics (only after consent)">
         <p>
-          When analytics is enabled for the site and you choose &quot;Accept
-          analytics&quot;, we load Google Analytics 4. Until you accept, the Google
-          Analytics script is never loaded and no analytics cookies are set by us.
+          When analytics is enabled for the site and you choose &quot;Accept&quot;, we
+          load Google Analytics 4. Until you accept, the Google Analytics script is never
+          loaded and no analytics cookies are set by us.
         </p>
         <p>
           After you accept, Google Analytics may set cookies such as <code>_ga</code> and{" "}
@@ -79,11 +79,11 @@ export default async function CookiePolicyPage() {
 
       <LegalSection title="Managing your choice">
         <p>
-          You can change your analytics choice at any time. When analytics is configured,
-          use Cookie Settings below or in the footer to accept or reject analytics. If you
-          reject after previously accepting, we disable measurement for this property and
-          remove the Google Analytics cookies we can access. Reloading the page after
-          withdrawing consent ensures no Google Analytics code remains loaded.
+          You can change your analytics choice at any time. Use Cookie Settings below or
+          in the footer to accept or reject analytics. If you reject after previously
+          accepting, we disable measurement for this property and remove the Google
+          Analytics cookies we can access. Reloading the page after withdrawing consent
+          ensures no Google Analytics code remains loaded.
         </p>
         <p>
           You can also clear cookies and site data or block cookies in your browser

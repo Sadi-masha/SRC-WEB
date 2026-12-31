@@ -121,8 +121,8 @@ export default async function PrivacyPolicyPage() {
         <p>
           Our <Link href="/cookies">Cookie Policy</Link> explains the cookies and browser
           storage used on the site. You can accept or reject analytics at any time
-          through Cookie Settings in the footer (when analytics is enabled) or by
-          clearing site data in your browser.
+          through Cookie Settings in the footer or by clearing site data in your
+          browser.
         </p>
       </LegalSection>
 
